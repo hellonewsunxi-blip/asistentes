@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bodega de asistentes</title>
+<style>
+  :root{--tinta:#1c1a18;--linea:#e4e1db;--acento:#b8342a;--papel:#f6f4f1}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--papel);color:var(--tinta);font-family:'Helvetica Neue',Arial,sans-serif;padding:30px 18px 60px}
+  .wrap{max-width:720px;margin:0 auto}
+  h1{font-size:14px;letter-spacing:.32em;text-transform:uppercase;font-weight:500;margin:0 0 4px}
+  .sub{font-size:12.5px;color:#7a7773;margin:0 0 26px}
+  .card{background:#fff;border:1px solid var(--linea);padding:16px 16px 14px;margin-bottom:12px}
+  .card h2{font-size:15px;font-weight:600;margin:0 0 2px;display:flex;align-items:center;gap:8px}
+  .tag{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#8b8884;border:1px solid var(--linea);padding:2px 6px;font-weight:400}
+  .file{font-size:11.5px;color:#8b8884;margin:0 0 12px;word-break:break-all}
+  .line{background:var(--papel);border:1px solid var(--linea);padding:10px 11px;font-family:ui-monospace,Menlo,monospace;
+    font-size:11px;color:#7a1512;word-break:break-all;line-height:1.5;margin:0 0 9px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  button{font:inherit;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:8px 13px;border:1px solid var(--tinta);
+    background:#fff;color:var(--tinta);cursor:pointer}
+  button:hover{background:var(--tinta);color:#fff}
+  button.ok{background:#1f7a44;border-color:#1f7a44;color:#fff}
+  .foot{font-size:11px;color:#9a9793;line-height:1.7;margin-top:26px;border-top:1px solid var(--linea);padding-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bodega de asistentes</h1>
+  <p class="sub">Todos los widgets viven en este proyecto. Cada marca jala el suyo con una línea.</p>
+  <div id="lista"></div>
+  <p class="foot">
+    Regla: aquí nunca se borra nada, solo se agrega.<br>
+    Al publicar, sube la carpeta completa con todos los archivos. Si subes uno solo, se borran los demás.
+  </p>
+</div>
+
+<script>
+var WIDGETS = [
+  { marca: "Malandra", archivo: "widget-malandra.js", nota: "derecha", estado: "instalado" },
+  { marca: "Malandra", archivo: "widget-malandra-izq.js", nota: "izquierda, si choca con su botón de WhatsApp", estado: "alterno" },
+  { marca: "Ana Luisa", archivo: "widget-analusia.js", nota: "derecha", estado: "listo" }
+];
+
+var base = location.origin + "/";
+var lista = document.getElementById("lista");
+
+WIDGETS.forEach(function(w){
+  var linea = '<script src="' + base + w.archivo + '" defer><\/script>';
+  var card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML =
+    '<h2>' + w.marca + ' <span class="tag">' + w.estado + '</span> <span class="tag">' + w.nota + '</span></h2>' +
+    '<p class="file">' + w.archivo + '</p>' +
+    '<div class="line">' + linea.replace(/</g,"&lt;") + '</div>';
+  var row = document.createElement("div");
+  row.className = "row";
+
+  var b1 = document.createElement("button");
+  b1.textContent = "Copiar renglón";
+  b1.onclick = function(){
+    var t = linea;
+    function listo(){ b1.textContent = "Copiado"; b1.className = "ok";
+      setTimeout(function(){ b1.textContent = "Copiar renglón"; b1.className = ""; }, 1600); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(t).then(listo, sel);
+    } else sel();
+    function sel(){
+      var ta = document.createElement("textarea");
+      ta.value = t; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); listo(); }catch(e){ b1.textContent = "Copia manual"; }
+      document.body.removeChild(ta);
+    }
+  };
+  row.appendChild(b1);
+
+  var b2 = document.createElement("button");
+  b2.textContent = "Ver el archivo";
+  b2.onclick = function(){ window.open(base + w.archivo, "_blank"); };
+  row.appendChild(b2);
+
+  card.appendChild(row);
+  lista.appendChild(card);
+});
+</script>
+</body>
+</html>
